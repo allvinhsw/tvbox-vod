@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """探测 maccms10 采集站接口，生成影视仓/TVBox 订阅用的 vod.json（纯 JSON 接口，不需要 jar）"""
-import json, ssl, urllib.request, concurrent.futures, hashlib
+import json, os, ssl, urllib.request, concurrent.futures, hashlib
 UA = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
                     '(KHTML, like Gecko) Chrome/120.0 Safari/537.36'}
 CTX = ssl.create_default_context(); CTX.check_hostname = False; CTX.verify_mode = ssl.CERT_NONE
@@ -38,8 +38,22 @@ def site(name, api):
     }
 
 
+def load_blocklist():
+    """blocklist.json: {"names": [...], "apis": [...]}，命中的候选永不输出"""
+    if not os.path.exists('blocklist.json'):
+        return [], []
+    try:
+        b = json.load(open('blocklist.json', encoding='utf-8'))
+    except Exception:
+        return [], []
+    return [x.strip() for x in b.get('names', []) if x], [x.strip() for x in b.get('apis', []) if x]
+
+
 def main():
     cands = [(c['name'], c['api']) for c in json.load(open('candidates.json', encoding='utf-8'))]
+    names_bl, apis_bl = load_blocklist()
+    cands = [(n, a) for n, a in cands if n not in names_bl and a not in apis_bl]
+
     results = {}
     with concurrent.futures.ThreadPoolExecutor(max_workers=12) as ex:
         futs = {ex.submit(probe, api): (name, api) for name, api in cands}
