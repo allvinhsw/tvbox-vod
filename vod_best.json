@@ -1,0 +1,11 @@
+{
+ "warningText": "精选：均为 6/6 或 5/6 线路健康的站点，按码率排序；2026-12-06 实测快照。",
+ "sites": [
+  {"key": "cms_d76e6a4d", "name": "极速资源", "type": 1, "api": "https://jszyapi.com/api.php/provide/vod/?ac=detail", "searchable": 1, "quickSearch": 1, "filterable": 1},
+  {"key": "cms_7ced0073", "name": "豪华资源", "type": 1, "api": "https://hhzyapi.com/api.php/provide/vod/?ac=detail", "searchable": 1, "quickSearch": 1, "filterable": 1},
+  {"key": "cms_b0a4d5c1", "name": "金鹰资源", "type": 1, "api": "https://jinyingzy.com/api.php/provide/vod/?ac=detail", "searchable": 1, "quickSearch": 1, "filterable": 1},
+  {"key": "cms_9f3a12e7", "name": "红牛资源", "type": 1, "api": "https://www.hongniuzy2.com/api.php/provide/vod/?ac=detail", "searchable": 1, "quickSearch": 1, "filterable": 1},
+  {"key": "cms_4c8e77ab", "name": "光速资源", "type": 1, "api": "https://api.guangsuapi.com/api.php/provide/vod/?ac=detail", "searchable": 1, "quickSearch": 1, "filterable": 1},
+  {"key": "cms_2b91c6de", "name": "百度云资源", "type": 1, "api": "https://api.apibdzy.com/api.php/provide/vod/?ac=detail", "searchable": 1, "quickSearch": 1, "filterable": 1}
+ ]
+}
