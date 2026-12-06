@@ -1,0 +1,14 @@
+{
+ "spider": "",
+ "wallpaper": "",
+ "lives": [],
+ "warningText": "精选源：极速/豪华/金鹰/红牛/光速/百度云，2026-12-06 实测 6-5/6 线路健康。",
+ "sites": [
+  {"key": "csp_xml_b01", "name": "极速资源", "type": 1, "api": "https://jszyapi.com/api.php/provide/vod/?ac=detail", "searchable": 1, "quickSearch": 1, "filterable": 1},
+  {"key": "csp_xml_b02", "name": "豪华资源", "type": 1, "api": "https://hhzyapi.com/api.php/provide/vod/?ac=detail", "searchable": 1, "quickSearch": 1, "filterable": 1},
+  {"key": "csp_xml_b03", "name": "金鹰资源", "type": 1, "api": "https://jinyingzy.com/api.php/provide/vod/?ac=detail", "searchable": 1, "quickSearch": 1, "filterable": 1},
+  {"key": "csp_xml_b04", "name": "红牛资源", "type": 1, "api": "https://www.hongniuzy2.com/api.php/provide/vod/?ac=detail", "searchable": 1, "quickSearch": 1, "filterable": 1},
+  {"key": "csp_xml_b05", "name": "光速资源", "type": 1, "api": "https://api.guangsuapi.com/api.php/provide/vod/?ac=detail", "searchable": 1, "quickSearch": 1, "filterable": 1},
+  {"key": "csp_xml_b06", "name": "百度云资源", "type": 1, "api": "https://api.apibdzy.com/api.php/provide/vod/?ac=detail", "searchable": 1, "quickSearch": 1, "filterable": 1}
+ ]
+}
