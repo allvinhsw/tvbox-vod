@@ -15,7 +15,7 @@ CAND = [
 
 JAR = "https://raw.liucn.cc/box/fty.jar;md5;3d161697458ecbcd2651a749db761ba1"
 UA = {"User-Agent": "okhttp/3.15"}
-MIN = 10  # 分类首页少于这么多条，就当空分类，标签页里不显示
+MIN = 10  # 分类首页少于这么多条，就当空分类
 
 
 def get(url, limit=80000, timeout=12):
@@ -47,10 +47,12 @@ def probe(item):
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
         cnt = dict(ex.map(count, classes))
 
-    cats, kept = [], []
+    maxid = max(t for t, _ in classes)
+    cats = ["其它"] * maxid
+    kept = []
     for tid, tname in classes:
-        cats.append(tname if cnt.get(tid, 0) >= MIN else "其它")
         if cnt.get(tid, 0) >= MIN:
+            cats[tid - 1] = tname
             kept.append(tname)
     print("  OK   %-6s total=%d 分类可用 %d/%d" % (name, total, len(kept), len(classes)))
     return name, api, total, cats
@@ -68,7 +70,7 @@ def main():
     cfg = {
         "spider": JAR,
         "wallpaper": "https://raw.liucn.cc/box/img/bg.jpg",
-        "warningText": "自动巡检 %s：%d 站在线，标签页已按各站真实分类重排（只留有片的分类）。"
+        "warningText": "自动巡检 %s：%d 站在线；标签页已按各站真实分类 id 对齐，只留有片的分类。"
                        % (time.strftime("%Y-%m-%d %H:%M", time.gmtime(time.time() + 8 * 3600)), len(sites)),
         "sites": sites,
         "parses": [], "doh": [], "rules": [], "lives": [],
