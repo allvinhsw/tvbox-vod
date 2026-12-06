@@ -20,7 +20,7 @@ jobs:
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add best.json best_report.txt
+          git add best.json best_cn.json best_report.txt
           git diff --cached --quiet || git commit -m "chore: best auto rebuild $(date -u +%F' '%H:%M)"
           git push
     permissions:
