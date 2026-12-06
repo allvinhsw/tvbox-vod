@@ -1,6 +1,5 @@
-import json, time, urllib.request, concurrent.futures, os
+import json, time, urllib.request, concurrent.futures
 
-# 按实测码率从高到低排的候选，跑不通的直接跳过
 CAND = [
     ("极速资源", "https://jszyapi.com/api.php/provide/vod/"),
     ("豪华资源", "https://hhzyapi.com/api.php/provide/vod/"),
@@ -8,9 +7,7 @@ CAND = [
     ("红牛资源", "https://www.hongniuzy2.com/api.php/provide/vod/"),
     ("百度云资源", "https://api.apibdzy.com/api.php/provide/vod/"),
     ("光速资源", "https://api.guangsuapi.com/api.php/provide/vod/"),
-    ("丫丫资源", "https://api.yayazy.com/api.php/provide/vod/"),
     ("飞飞资源", "https://ffzy.tv/api.php/provide/vod/"),
-    ("牛牛资源", "https://api.niuniuzy.com/api.php/provide/vod/"),
     ("无尽资源", "https://api.wujinapi.com/api.php/provide/vod/"),
     ("闪电资源", "https://sdzyapi.com/api.php/provide/vod/"),
     ("魔都资源", "https://www.mdzyapi.com/api.php/provide/vod/"),
@@ -18,40 +15,60 @@ CAND = [
 
 JAR = "https://raw.liucn.cc/box/fty.jar;md5;3d161697458ecbcd2651a749db761ba1"
 UA = {"User-Agent": "okhttp/3.15"}
+MIN = 10  # 分类首页少于这么多条，就当空分类，标签页里不显示
+
+
+def get(url, limit=80000, timeout=12):
+    req = urllib.request.Request(url, headers=UA)
+    raw = urllib.request.urlopen(req, timeout=timeout).read(limit)
+    body = raw.decode("utf-8", "ignore")
+    return json.loads(body[body.find("{"):], strict=False)
 
 
 def probe(item):
     name, api = item
-    url = api + "?ac=list&pg=1"
     try:
-        req = urllib.request.Request(url, headers=UA)
-        raw = urllib.request.urlopen(req, timeout=20).read(600000)
-        body = raw.decode("utf-8", "ignore")
-        j = json.loads(body[body.find("{"):], strict=False)
-        n = len(j.get("list") or [])
-        total = int(j.get("total") or 0)
-        if n > 0 and total > 0:
-            return name, api, total, None
-        return name, api, 0, "空列表"
+        d = get(api + "?ac=list&pg=1", timeout=15)
+        total = int(d.get("total") or 0)
+        if total <= 0:
+            return None
+        classes = [(int(c["type_id"]), c["type_name"]) for c in (d.get("class") or [])]
     except Exception as e:
-        return name, api, 0, type(e).__name__
+        print("  FAIL %-6s %s" % (name, type(e).__name__))
+        return None
+
+    def count(x):
+        try:
+            dd = get("%s?ac=list&pg=1&t=%d" % (api, x[0]))
+            return x[0], len(dd.get("list") or [])
+        except Exception:
+            return x[0], 0
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
+        cnt = dict(ex.map(count, classes))
+
+    cats, kept = [], []
+    for tid, tname in classes:
+        cats.append(tname if cnt.get(tid, 0) >= MIN else "其它")
+        if cnt.get(tid, 0) >= MIN:
+            kept.append(tname)
+    print("  OK   %-6s total=%d 分类可用 %d/%d" % (name, total, len(kept), len(classes)))
+    return name, api, total, cats
 
 
 def main():
-    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
-        res = list(ex.map(probe, CAND))
-    ok = [r for r in res if r[2] > 0]
-    print("通过 %d/%d" % (len(ok), len(CAND)))
-    for r in res:
-        print("  %-5s %-6s %s" % ("OK" if r[2] else "FAIL", r[0], r[3] or ("%d 条" % r[2])))
+    print("巡检开始")
+    with concurrent.futures.ThreadPoolExecutor(max_workers=6) as ex:
+        res = [r for r in ex.map(probe, CAND) if r]
 
     sites = [{"key": "b%02d" % i, "name": n, "type": 1, "api": a,
-              "searchable": 1, "quickSearch": 1, "filterable": 1}
-             for i, (n, a, _, _) in enumerate(ok, 1)]
+              "searchable": 1, "quickSearch": 1, "filterable": 1, "categories": cats}
+             for i, (n, a, _, cats) in enumerate(res, 1)]
+
     cfg = {
         "spider": JAR,
         "wallpaper": "https://raw.liucn.cc/box/img/bg.jpg",
-        "warningText": "自动巡检 %s：%d 个站点在线（按实测码率排序），全部 1080p。"
+        "warningText": "自动巡检 %s：%d 站在线，标签页已按各站真实分类重排（只留有片的分类）。"
                        % (time.strftime("%Y-%m-%d %H:%M", time.gmtime(time.time() + 8 * 3600)), len(sites)),
         "sites": sites,
         "parses": [], "doh": [], "rules": [], "lives": [],
@@ -60,8 +77,9 @@ def main():
         json.dump(cfg, f, ensure_ascii=False, indent=1)
 
     with open("best_report.txt", "w", encoding="utf-8") as f:
-        for r in res:
-            f.write("%s\t%s\t%s\n" % (r[0], "OK" if r[2] else "FAIL", r[3] or r[2]))
+        for n, a, total, cats in res:
+            f.write("%s\t%d\t%s\n" % (n, total, " / ".join(c for c in cats if c != "其它")))
+    print("完成：%d 站" % len(sites))
 
 
 if __name__ == "__main__":
