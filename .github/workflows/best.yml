@@ -1,0 +1,27 @@
+name: best-auto
+on:
+  schedule:
+    - cron: '45 19 * * *'
+  push:
+    branches: [main]
+    paths:
+      - make_best.py
+      - .github/workflows/best.yml
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python3 make_best.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add best.json best_report.txt
+          git diff --cached --quiet || git commit -m "chore: best auto rebuild $(date -u +%F' '%H:%M)"
+          git push
+    permissions:
+      contents: write
