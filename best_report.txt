@@ -1,0 +1,12 @@
+极速资源	FAIL	HTTPError
+豪华资源	OK	119234
+金鹰资源	OK	120129
+红牛资源	OK	119551
+百度云资源	OK	49961
+光速资源	OK	120144
+丫丫资源	FAIL	URLError
+飞飞资源	OK	99458
+牛牛资源	FAIL	URLError
+无尽资源	OK	126713
+闪电资源	OK	126545
+魔都资源	OK	92991
