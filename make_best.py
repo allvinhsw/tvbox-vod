@@ -15,7 +15,7 @@ CAND = [
 
 JAR = "https://raw.liucn.cc/box/fty.jar;md5;3d161697458ecbcd2651a749db761ba1"
 UA = {"User-Agent": "okhttp/3.15"}
-MIN = 10  # 分类首页少于这么多条，就当空分类
+MIN = 10
 
 
 def get(url, limit=80000, timeout=12):
@@ -58,7 +58,19 @@ def probe(item):
     return name, api, total, cats
 
 
-def main():
+PRI = ["国产剧", "大陆剧", "内地剧", "国产动漫", "中国动漫", "大陆综艺", "国产电影",
+       "短剧", "爽文短剧", "古装仙侠", "现代都市", "穿越年代", "年代穿越", "言情总裁",
+       "重生民国", "反转爽剧", "脑洞悬疑", "擦边短剧", "AI漫剧", "漫剧"]
+
+
+def domestic_first(cats):
+    real = [c for c in cats if c != "其它"]
+    dom = [c for c in real if any(k in c for k in PRI)]
+    rest = [c for c in real if c not in dom]
+    return dom + rest + ["其它"] * cats.count("其它")
+
+
+if __name__ == "__main__":
     print("巡检开始")
     with concurrent.futures.ThreadPoolExecutor(max_workers=6) as ex:
         res = [r for r in ex.map(probe, CAND) if r]
@@ -70,7 +82,7 @@ def main():
     cfg = {
         "spider": JAR,
         "wallpaper": "https://raw.liucn.cc/box/img/bg.jpg",
-        "warningText": "自动巡检 %s：%d 站在线；标签页已按各站真实分类 id 对齐，只留有片的分类。"
+        "warningText": "自动巡检 %s：%d 站在线；tags 按站点真实分类 id 对齐，只留有片的分类。"
                        % (time.strftime("%Y-%m-%d %H:%M", time.gmtime(time.time() + 8 * 3600)), len(sites)),
         "sites": sites,
         "parses": [], "doh": [], "rules": [], "lives": [],
@@ -78,11 +90,14 @@ def main():
     with open("best.json", "w", encoding="utf-8") as f:
         json.dump(cfg, f, ensure_ascii=False, indent=1)
 
+    cn = dict(cfg)
+    cn["warningText"] = "国内分类置顶版 %s：%d 站；标签顺序按国内优先重排（实验版，某标签为空则改用 best.json）。" % (
+        time.strftime("%Y-%m-%d %H:%M", time.gmtime(time.time() + 8 * 3600)), len(sites))
+    cn["sites"] = [dict(s, categories=domestic_first(s["categories"])) for s in sites]
+    with open("best_cn.json", "w", encoding="utf-8") as f:
+        json.dump(cn, f, ensure_ascii=False, indent=1)
+
     with open("best_report.txt", "w", encoding="utf-8") as f:
         for n, a, total, cats in res:
             f.write("%s\t%d\t%s\n" % (n, total, " / ".join(c for c in cats if c != "其它")))
     print("完成：%d 站" % len(sites))
-
-
-if __name__ == "__main__":
-    main()
