@@ -1,0 +1,6 @@
+{
+ "urls": [
+  {"name": "精选·六站", "url": "https://raw.githubusercontent.com/allvinhsw/tvbox-vod/main/vod_best.json"},
+  {"name": "全量·23站", "url": "https://raw.githubusercontent.com/allvinhsw/tvbox-vod/main/vod.json"}
+ ]
+}
